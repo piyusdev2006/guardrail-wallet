@@ -1,0 +1,206 @@
+--- PAGE 1 ---
+STRIPE NEW GRAD SWE • 36-HOUR BUILD BLUEPRINT
+AgentShield 402: Autonomous AI Spend
+Guardrail & Pay-Per-API Gateway
+A complete end-to-end engineering specification, 36-hour execution plan, system architecture,
+and JD-alignment guide tailored for Stripe’s Software Engineer, New Grad role.
+1. Executive Summary & Problem Statement ("The Itch")
+Why This Project Fits Stripe's Mission
+Stripe’s New Grad SWE job description emphasizes that "the global economy is replatforming around
+AI" and looks for ambitious builders, rigorous thinkers, and high-agency problem solvers who
+understand API reliability, edge cases, and clear technical communication.
+The Core Problem (The Itch): Autonomous AI agents can now browse, call external tools, and execute
+workflows, but giving an LLM a raw corporate credit card or unrestricted API key creates severe financial risk
+(hallucinated loops or prompt-injection theft). At the same time, agents cannot autonomously pay $0.05 for a
+single API call without human signups and monthly SaaS subscriptions.
+The Solution (AgentShield 402): A programmable financial middleware proxy combining two core
+capabilities: 
+Semantic Spend Guardrail: Users define natural-language and deterministic budget rules (e.g., 
+"Max $15/day, verified APIs only, require human approval above $5"). The proxy validates every agent
+checkout intent before minting a single-use Stripe Issuing Virtual Card or scoped PaymentIntent.
+HTTP 402 Machine-to-Machine Micropayment Gateway: Paid APIs/MCP servers return an HTTP
+402 Payment Required  challenge with a Stripe invoice payload. The client agent automatically
+negotiates payment through AgentShield 402, settles via Stripe, and retries the request with a
+cryptographic receipt token—zero human friction.
+• 
+• 
+1. 
+2. 
+Stripe New Grad SWE • 36-Hour Engineering Blueprint Page 1 of 6
+--- PAGE 2 ---
+2. End-to-End System Architecture
++-------------------+       1. Tool Call (No Token)       +------------------------+
+|  Autonomous AI    | ----------------------------------> |  Paid API / MCP Server |
+|  Agent (Client)   | <---------------------------------- |  (HTTP 402 Gateway)    |
++-------------------+   2. HTTP 402 + Invoice Challenge   +------------------------+
+         |                                                            ^
+         | 3. Request Payment Approval                                |
+         v                                                            |
++---------------------------------------+                             |
+|       AgentShield 402 Proxy           |                             |
+|  - Deterministic Velocity & Cap Rules |                             | 6. Retry Request +
+|  - LLM Prompt-Injection Verifier      |                             |    Signed Receipt
+|  - Idempotency & Double-Entry Ledger  |                             |
++---------------------------------------+                             |
+         |                                                            |
+         | 4. Create Scoped PaymentIntent / Virtual Card              |
+         v                                                            |
++---------------------------------------+                             |
+|           Stripe Infrastructure       | ----------------------------+
+|  - PaymentIntents / Issuing API       |   5. Webhook Confirmation
+|  - Webhook Signature Verification     |      (payment_intent.succeeded)
++---------------------------------------+
+Recommended Production-Grade Tech Stack
+Layer Recommended Technology Why It Signals Stripe Engineering Rigor
+Core Backend Go ( net/http  / Gin) or
+TypeScript (Node.js)
+Matches Stripe’s primary backend stack; strong
+static typing prevents runtime financial bugs.
+Database & Ledger PostgreSQL + Redis ACID transactions for double-entry ledger; Redis
+for fast rate-limiting & idempotency keys.
+Stripe Stack PaymentIntents, Issuing
+(Sandbox), Webhooks, Stripe CLI
+Demonstrates mastery of asynchronous payment
+lifecycles and webhook security.
+AI Verifier & Agent OpenAI / Anthropic SDK +
+LangGraph / MCP
+Showcases JD requirement: "leverage AI tools
+while applying critical thinking to validate
+outputs."
+Control Tower UI Next.js + Tailwind CSS Real-time audit trail of approved/blocked agent
+transactions and budget utilization.
+Stripe New Grad SWE • 36-Hour Engineering Blueprint Page 2 of 6
+--- PAGE 3 ---
+3. Detailed 36-Hour Execution Roadmap
+HOURS 0 – 6  Phase 1: Core Infrastructure, Ledger Schema & Stripe Sandbox
+Repository & Service Scaffolding: Initialize a clean monorepo ( /server , /demo-merchant-
+api , /agent-client , /dashboard ) with Docker Compose for PostgreSQL and Redis.
+Double-Entry Ledger Design: Create tables for agent_wallets , spend_policies , 
+payment_intents , and ledger_entries  (storing amounts strictly in integer cents, never floating-
+point numbers).
+Idempotency Middleware: Implement an Idempotency-Key  header handler backed by Redis/
+Postgres so retried agent requests never double-charge a wallet.
+Stripe CLI & Webhook Pipeline: Set up stripe listen --forward-to localhost:8080/
+webhooks/stripe , implement HMAC signature verification ( stripe.ConstructEvent ), and handle 
+payment_intent.succeeded  and payment_intent.payment_failed  idempotently.
+HOURS 6 – 16  Phase 2: Semantic Spend Guardrail & Authorization Engine
+Deterministic Policy Engine: Enforce hard limits before calling Stripe: 
+Per-transaction cap (e.g., max $2.00 per API call).
+Rolling 24-hour budget ceiling (e.g., max $15.00/day).
+Velocity check (max 5 transactions per minute to prevent infinite agent loops).
+Allowlisted merchant/endpoint domains.
+LLM Prompt-Injection Defense: Build a lightweight semantic judge that compares the original user
+goal against the agent's checkout payload. If the user asked to "summarize Q3 earnings" and the
+agent attempts to buy a $50 gift card from an untrusted URL, block immediately with 403
+POLICY_VIOLATION .
+Human-in-the-Loop Escalation: For medium-risk transactions (e.g., $5–$20), pause execution in 
+PENDING_APPROVAL  state and expose an approve/reject webhook endpoint.
+• 
+• 
+• 
+• 
+• 
+◦ 
+◦ 
+◦ 
+◦ 
+• 
+• 
+Stripe New Grad SWE • 36-Hour Engineering Blueprint Page 3 of 6
+--- PAGE 4 ---
+HOURS 16 – 26  Phase 3: HTTP 402 Micropayment Gateway & Autonomous Agent
+HTTP 402 Middleware Wrapper: Build a reusable middleware for a sample paid API (e.g., 
+GET /api/v1/alpha-market-signals ). If no valid X-Payment-Receipt  JWT is present, return
+HTTP status 402 Payment Required  with headers: X-Payment-Amount: 50  (cents), X-Payment-
+Currency: usd , and X-Payment-Gateway: http://localhost:8080/v1/pay .
+Autonomous Agent Loop: Build an AI agent equipped with an HTTP tool. When it encounters a 402
+response, it automatically parses the payment challenge, submits the intent + task context to
+AgentShield 402, receives a signed receipt token upon Stripe confirmation, and retries the API call
+seamlessly.
+Cryptographic Receipt Verification: The paid API verifies the JWT signature issued by AgentShield
+402 (and checks single-use nonce redemption in Redis) before returning the premium response.
+HOURS 26 – 36  Phase 4: Control Tower UI, Edge-Case Testing & Engineering RFC
+Live Control Tower Dashboard: Build a clean UI showing: 
+Real-time transaction feed with status badges ( SETTLED , BLOCKED_INJECTION , 
+RATE_LIMITED ).
+Live wallet balance vs. daily spend cap progress bar.
+One-click "Simulate Prompt Injection Attack" button for live demos.
+Chaos & Failure Mode Testing: Write automated integration tests covering duplicate webhook
+deliveries, expired 402 challenges, concurrent race conditions on remaining budget (using Postgres
+row-level locking SELECT ... FOR UPDATE ), and Stripe API timeouts.
+1-Page Technical RFC ( ARCHITECTURE.md ): Write a crisp engineering design doc covering
+architecture trade-offs, security boundaries, failure recovery, and scaling considerations.
+• 
+• 
+• 
+• 
+◦ 
+◦ 
+◦ 
+• 
+• 
+Stripe New Grad SWE • 36-Hour Engineering Blueprint Page 4 of 6
+--- PAGE 5 ---
+4. Direct Mapping to Stripe New Grad SWE Job Description
+Stripe JD Requirement How AgentShield 402 Proves It
+"Global economy is replatforming
+around AI"
+Solves a real, emerging bottleneck in agentic commerce: safe autonomous
+payments and machine-to-machine HTTP 402 micropayments.
+"Java, Ruby, JavaScript, Scala,
+and Go"
+Core payment proxy and ledger built in strongly typed Go or TypeScript with
+clean modular boundaries.
+"Most reliable APIs on the
+internet" & Rigorous Thinking
+Uses integer-cent accounting, double-entry ledger tables, Redis
+idempotency keys, webhook signature verification, and row-level DB locks
+against race conditions.
+"Leverage AI tools while applying
+critical thinking to validate
+outputs"
+Uses an LLM semantic verifier as a defense-in-depth layer alongside
+deterministic rules—explicitly acknowledging that LLMs can be fooled and
+backing them with hard mathematical spend caps.
+"Clear written communication
+skills"
+Includes a structured ARCHITECTURE.md  RFC detailing system
+invariants, threat models, and trade-offs.
+"High agency & Ambitious
+builder"
+Takes an ambiguous frontier protocol (HTTP 402 + AI agent wallets) from
+zero to a working, tested full-stack prototype in 36 hours.
+5. High-Impact Edge Cases to Highlight in Interviews
+Pro Tip for Stripe Interviews: Stripe interviewers heavily evaluate how you handle partial failures and
+concurrency in financial systems. Be ready to explain these four mechanisms from your build: 
+Concurrency Race Conditions (Double-Spend Prevention): If an agent fires 10 parallel tool calls of $2
+each against a $10 remaining budget, naive read-then-write checks will allow $20 of spend. Using
+PostgreSQL SELECT ... FOR UPDATE  row locking or atomic Redis Lua scripts ensures strictly serialized
+balance deductions.
+Webhook Out-of-Order & Duplicate Delivery: Stripe guarantees at-least-once webhook delivery. Your
+webhook consumer must record event.id  in a processed_webhook_events  table inside the same DB
+transaction as the ledger update so duplicate events are safely ignored.
+Replay Attack Prevention on HTTP 402 Receipts: Once an agent presents an X-Payment-Receipt
+token to unlock an API call, the API server marks the token's jti  (JWT ID) as consumed in Redis so the
+same receipt cannot be replayed for free calls.
+Deterministic Fallbacks When AI Fails: If the LLM semantic verifier times out or hallucinates, the
+deterministic policy engine (hard dollar caps, merchant allowlists, and velocity limits) still guarantees zero
+catastrophic financial loss.
+• 
+• 
+• 
+• 
+Stripe New Grad SWE • 36-Hour Engineering Blueprint Page 5 of 6
+--- PAGE 6 ---
+6. Pre-Submission Polish Checklist (Last 2 Hours)
+2-Minute Loom / Demo Video: Show (1) an autonomous agent paying $0.50 via HTTP 402 to fetch data,
+and (2) the guardrail blocking a prompt-injected $500 purchase in real time.
+Clean README & Architecture Diagram: Place the ASCII/Mermaid system diagram, setup instructions,
+and link to ARCHITECTURE.md  at the top of your GitHub repository.
+Resume Bullet Point Ready: "Built AgentShield 402, an idempotent AI spend-governance proxy and HTTP
+402 micropayment gateway on Stripe; implemented double-entry PostgreSQL ledgering, row-level
+concurrency locks, webhook signature verification, and semantic prompt-injection checks."
+• 
+• 
+• 
+Stripe New Grad SWE • 36-Hour Engineering Blueprint Page 6 of 6
