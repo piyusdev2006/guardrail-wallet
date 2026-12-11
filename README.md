@@ -54,6 +54,18 @@ cardholders/cards, simulates real authorizations with Stripe's test helpers, and
 See [DEPLOYMENT.md](DEPLOYMENT.md) for the full 36-hour production deployment guide, including Vercel
 setup, Stripe sandbox wiring, environment variables, smoke tests, and the production hardening path.
 
+### HTTP 402 Micropayment Gateway
+
+Guardrail Wallet now includes the full HTTP 402 pay-per-API gateway from the AgentShield 402 blueprint:
+
+| Route | Method | Purpose |
+|-------|--------|---------|
+| `/api/paid/signals` | GET | Paid API that returns HTTP 402 challenge without a valid receipt |
+| `/api/gateway/pay` | POST | AgentShield pay gateway: guardrail eval → PaymentIntent → signed receipt JWT |
+| `/api/demo/402` | POST | Full autonomous 402 loop demo (402 → pay → retry with receipt) |
+
+The agent flow: paid API returns `402` + `X-Payment-Receipt` challenge headers → agent POSTs intent to `/api/gateway/pay` → guardrail evaluates + Stripe mints PaymentIntent → signed receipt JWT returned → agent retries paid API with `X-Payment-Receipt` → premium data unlocked.
+
 ### One-line Vercel deploy
 
 ```bash

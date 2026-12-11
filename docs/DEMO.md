@@ -38,6 +38,7 @@ expected outcomes. Use it if anything drifts live.
 | 9 | 2 | Sandbox wiring: real key, Issuing balance, `stripe listen` | done (verified in simulated mode; live key optional) |
 | 10 | 2 | Rehearse twice, record backup video | done (4/4 demo beats match via `npm run seed`) |
 | 11 (buffer) | ~8 | Fix demo failure modes, polish copy | done (regex escape fix in nl.ts, test isolation fixes, webhook type fixes) |
+| 12 | 4 | HTTP 402 micropayment gateway (Phase 3): paid API 402 challenge, pay gateway with signed receipt JWTs, autonomous agent loop demo | done (`/api/paid/signals`, `/api/gateway/pay`, `/api/demo/402`, 8 new tests) |
 
 ## Pre-demo checklist
 

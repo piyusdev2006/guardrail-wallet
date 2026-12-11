@@ -9,8 +9,10 @@ Submission for the *Runaway Agent Wallet* (agentic spend governance) problem sta
 - Stripe rail: Issuing (real-time auth + test helpers), Shared Payment Tokens (`2026-09-30.preview`), PaymentIntents manual capture
 - Modes: **live sandbox** with `sk_test_...`, or **simulated** (no key, identical decisions)
 
-> Status note: `npm install`, `npm test` (30/30 pass), `npm run typecheck` (clean) and `npm run build` (OK)
-> have all been run successfully. Ready for production deployment — see DEPLOYMENT.md.
+> Status note: `npm install`, `npm test` (38/38 pass), `npm run typecheck` (clean) and `npm run build` (OK)
+> have all been run successfully. The HTTP 402 micropayment gateway (Phase 3 of the blueprint) is now
+> implemented: paid API 402 challenge, AgentShield pay gateway with signed receipt JWTs, and the full
+> autonomous agent loop. Ready for production deployment — see DEPLOYMENT.md.
 
 ---
 
