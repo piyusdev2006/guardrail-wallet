@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "builds": [
+    { "src": "package.json", "use": "@vercel/nextjs" }
+  ],
+  "routes": [
+    { "src": "/(.*)", "dest": "/" }
+  ],
+  "env": {
+    "STRIPE_SECRET_KEY": "@stripe_secret_key",
+    "STRIPE_WEBHOOK_SECRET": "@stripe_webhook_secret",
+    "LIVE_STRIPE": "@live_stripe",
+    "SLACK_WEBHOOK_URL": "@slack_webhook_url",
+    "LEDGER_PATH": "@ledger_path"
+  }
+}

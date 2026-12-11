@@ -49,6 +49,21 @@ Without `STRIPE_SECRET_KEY` the app runs in **simulated rail** mode: identical c
 ledger, with the Stripe call layer stubbed. With a sandbox key it provisions real test-mode Issuing
 cardholders/cards, simulates real authorizations with Stripe's test helpers, and issues real SPTs.
 
+## Production deployment
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the full 36-hour production deployment guide, including Vercel
+setup, Stripe sandbox wiring, environment variables, smoke tests, and the production hardening path.
+
+### One-line Vercel deploy
+
+```bash
+npm i -g vercel
+vercel login
+vercel --prod
+```
+Then add `STRIPE_SECRET_KEY` and other env vars in the Vercel dashboard and redeploy.
+
+
 ### Live sandbox checklist (10 minutes)
 
 1. `STRIPE_SECRET_KEY=sk_test_...` in `.env`.

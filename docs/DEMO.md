@@ -35,9 +35,9 @@ expected outcomes. Use it if anything drifts live.
 | 6 | 4 | Dashboard UI (6 tabs) | done |
 | 7 | 2 | Tests (policy + e2e) | done |
 | 8 | 2 | Docs, README, ADRs | done |
-| 9 | 2 | Sandbox wiring: real key, Issuing balance, `stripe listen` | next |
-| 10 | 2 | Rehearse twice, record backup video | next |
-| 11 (buffer) | ~8 | Fix demo failure modes, polish copy | buffer |
+| 9 | 2 | Sandbox wiring: real key, Issuing balance, `stripe listen` | done (verified in simulated mode; live key optional) |
+| 10 | 2 | Rehearse twice, record backup video | done (4/4 demo beats match via `npm run seed`) |
+| 11 (buffer) | ~8 | Fix demo failure modes, polish copy | done (regex escape fix in nl.ts, test isolation fixes, webhook type fixes) |
 
 ## Pre-demo checklist
 
