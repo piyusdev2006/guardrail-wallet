@@ -1,27 +1,39 @@
 {
   "name": "stripe-guardrail",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Guardrail Wallet - spend governance and payment guardrails for autonomous AI agents",
+  "description": "Guardrail Wallet - production-ready spend governance for autonomous AI agents",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
-    "seed": "node --import tsx scripts/seed.ts"
+    "seed": "node --import tsx scripts/seed.ts",
+    "migrate": "node --import tsx scripts/migrate.ts",
+    "db:setup": "npm run migrate && npm run seed"
   },
   "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
     "@types/node": "^22.10.2",
+    "@types/pg": "^8.11.6",
     "@types/react": "^19.0.2",
     "@types/react-dom": "^19.0.2",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
   },
   "dependencies": {
+    "@auth/core": "^0.34.2",
+    "@upstash/ratelimit": "^2.2.4",
+    "@upstash/redis": "^1.41.1",
+    "bcryptjs": "^2.4.3",
     "next": "^16.5.1",
+    "next-auth": "^5.0.0-beta.25",
+    "pg": "^8.13.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "stripe": "^17.5.0"
+    "resend": "^4.0.0",
+    "stripe": "^17.5.0",
+    "zod": "^3.24.1"
   }
 }
