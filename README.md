@@ -119,3 +119,4 @@ curl -X POST localhost:3000/api/checkout -H 'content-type: application/json' -d 
 the token is single-use.
 - **Simulated mode is a feature.** Judges and CI run the full flow without keys; the same code paths take
   the real Stripe branch when a key is present.
+# guardrail-wallet
