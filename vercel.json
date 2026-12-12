@@ -2,6 +2,7 @@
   "version": 2,
   "framework": "nextjs",
   "buildCommand": "npm run build",
-  "outputDirectory": ".next",
-  "routes": [{ "src": "/(.*)", "dest": "/" }]
+  "devCommand": "npm run dev",
+  "installCommand": "npm install",
+  "regions": ["iad1"]
 }
