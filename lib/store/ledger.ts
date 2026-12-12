@@ -10,28 +10,49 @@ function ledgerPath(): string {
 }
 
 let cache: Ledger | null = null;
+let isFileSystemAvailable = true;
+
+/** In-memory fallback for serverless environments (Vercel) where filesystem is read-only. */
+let memoryLedger: Ledger = structuredClone(EMPTY);
 
 async function load(): Promise<Ledger> {
   if (cache) return cache;
-  try {
-    const raw = await fs.readFile(ledgerPath(), "utf8");
-    const parsed = JSON.parse(raw) as Ledger;
-    cache = { ...EMPTY, ...parsed };
-  } catch {
-    cache = structuredClone(EMPTY);
+
+  if (isFileSystemAvailable) {
+    try {
+      const raw = await fs.readFile(ledgerPath(), "utf8");
+      const parsed = JSON.parse(raw) as Ledger;
+      cache = { ...EMPTY, ...parsed };
+      return cache;
+    } catch {
+      // Filesystem not available or file doesn't exist - fall back to memory
+      isFileSystemAvailable = false;
+      cache = structuredClone(EMPTY);
+      return cache;
+    }
   }
-  return cache;
+
+  return structuredClone(memoryLedger);
 }
 
 let writeChain: Promise<void> = Promise.resolve();
 
-/** Serialised, atomic write - a crash mid-write never leaves a truncated ledger. */
 async function persist(ledger: Ledger): Promise<void> {
-  const file = ledgerPath();
-  await fs.mkdir(path.dirname(file), { recursive: true });
-  const tmp = `${file}.${process.pid}.tmp`;
-  await fs.writeFile(tmp, JSON.stringify(ledger, null, 2), "utf8");
-  await fs.rename(tmp, file);
+  if (isFileSystemAvailable) {
+    try {
+      const file = ledgerPath();
+      await fs.mkdir(path.dirname(file), { recursive: true });
+      const tmp = `${file}.${process.pid}.tmp`;
+      await fs.writeFile(tmp, JSON.stringify(ledger, null, 2), "utf8");
+      await fs.rename(tmp, file);
+      return;
+    } catch {
+      isFileSystemAvailable = false;
+    }
+  }
+
+  // In-memory fallback
+  memoryLedger = structuredClone(ledger);
 }
 
 export async function readLedger(): Promise<Ledger> {
@@ -55,5 +76,6 @@ export function audit(ledger: Ledger, actor: string, action: string, subject: st
 
 export async function resetLedger(): Promise<void> {
   cache = structuredClone(EMPTY);
+  memoryLedger = structuredClone(EMPTY);
   await persist(cache);
 }
